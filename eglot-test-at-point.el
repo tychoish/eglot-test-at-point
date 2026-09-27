@@ -3,7 +3,7 @@
 ;; Author: sam kleinman <sam@tychoish.com>
 ;; Maintainer: sam kleinman <sam@tychoish.com>
 ;; Version: 0.1.0
-;; Package-Requires: ((emacs "29.1") (annotated-completing-read "0.1.0"))
+;; Package-Requires: ((emacs "30.1") (annotated-completing-read "0.1.0"))
 ;; Keywords: tools, languages, eglot, testing
 ;; URL: https://github.com/tychoish/eglot-test-at-point
 
@@ -37,7 +37,7 @@ ARGUMENTS is the raw plist/vector from the LSP command.  Return nil to skip.")
 Set buffer-locally per language.")
 
 (defvar-local eglot-test-at-point-list-fn nil
-  "Function () => alist of (NAME . ANNOTATION) for all tests in the current buffer.
+  "Function () => alist of (NAME . ANNOTATION) for tests in current buffer.
 Used by `eglot-test-at-point-select' to populate the selection menu.")
 
 (defvar-local eglot-test-at-point-get-name-fn nil
@@ -76,7 +76,7 @@ When set, `eglot-test-at-point-name' calls this instead of the
 
 ;;;###autoload
 (defun eglot-test-at-point-setup-python ()
-  "Configure test discovery for Python via pylsp (+ python-lsp-ruff, pylsp-rope).
+  "Configure test discovery for Python via pylsp.
 pylsp supports `textDocument/documentSymbol' but not test code lenses, so
 `eglot-test-at-point-get-name-fn' is used instead of the codeLens path.
 Discovers top-level `test_*' functions (kind 12) and `test_*' methods (kind 6)
@@ -139,7 +139,7 @@ inside `Test*' classes (kind 5).  Runs tests with `python -m pytest'."
 (add-hook 'python-mode-hook #'eglot-test-at-point-setup-python)
 
 (defun eglot-test-at-point--go-names-in-buffer ()
-  "Return list of (NAME . TYPE) for every test/benchmark in the current Go buffer.
+  "Return list of (NAME . TYPE) for test/benchmark in current Go buffer.
 TYPE is `test' or `benchmark'.  Uses gopls `test' code lenses."
   (when-let* ((server (eglot-current-server))
               (_ (eglot-server-capable :codeLensProvider))
@@ -194,7 +194,7 @@ with `eglot-test-at-point-command' and `eglot-test-at-point-name-fn'."
 (defun eglot-test-at-point ()
   "Run the test at point in a dedicated compilation buffer.
 Buffer is named *<project>-test-<directory>*.  Requires
-`eglot-test-at-point-run-command-fn' and either `eglot-test-at-point-get-name-fn'
+both `eglot-test-at-point-run-command-fn' and name/code-lens fn
 (direct discovery) or the `eglot-test-at-point-*' trio (code lens path)
 to be set buffer-locally."
   (interactive)
