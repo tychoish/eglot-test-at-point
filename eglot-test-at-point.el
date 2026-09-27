@@ -20,6 +20,9 @@
 ;;; Code:
 
 (require 'eglot)
+(declare-function eglot-range-region "eglot")
+(declare-function eglot-server-capable "eglot")
+(declare-function eglot--request "eglot")
 (require 'seq)
 
 (require 'annotated-completing-read)
@@ -89,7 +92,7 @@ inside `Test*' classes (kind 5).  Runs tests with `python -m pytest'."
 
 (defun eglot-test-at-point--python-name-at-point ()
   (when-let* ((server (eglot-current-server))
-	      (_ (eglot-server-capable :documentSymbolProvider))
+	      ((eglot-server-capable :documentSymbolProvider))
 	      (pos (point))
 	      (symbols (eglot--request server
 				       :textDocument/documentSymbol
@@ -142,7 +145,7 @@ inside `Test*' classes (kind 5).  Runs tests with `python -m pytest'."
   "Return list of (NAME . TYPE) for test/benchmark in current Go buffer.
 TYPE is `test' or `benchmark'.  Uses gopls `test' code lenses."
   (when-let* ((server (eglot-current-server))
-              (_ (eglot-server-capable :codeLensProvider))
+              ((eglot-server-capable :codeLensProvider))
               (lenses (eglot--request server
                                       :textDocument/codeLens
                                       `(:textDocument ,(eglot--TextDocumentIdentifier))
@@ -172,7 +175,7 @@ with `eglot-test-at-point-command' and `eglot-test-at-point-name-fn'."
     (when-let* ((cmd-name eglot-test-at-point-command)
                 (name-fn eglot-test-at-point-name-fn)
                 (server (eglot-current-server))
-                (_ (eglot-server-capable :codeLensProvider))
+                ((eglot-server-capable :codeLensProvider))
                 (pos (point))
                 (lenses (eglot--request server
                                           :textDocument/codeLens
